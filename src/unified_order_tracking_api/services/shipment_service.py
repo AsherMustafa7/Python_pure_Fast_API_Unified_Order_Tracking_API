@@ -12,12 +12,13 @@ from unified_order_tracking_api.schemas.shipments import (
 )
 
 from unified_order_tracking_api.services.order_service import order_service
-
+from unified_order_tracking_api.schemas.webhooks import CourierWebhookEvent
 
 class ShipmentService:
 
     def __init__(self) -> None:
         self.shipments: dict[UUID, ShipmentResponse] = {}
+        self.processed_webhook_events: set[UUID] = set()
 
         self.allowed_transitions = {
             ShipmentStatus.CREATED: {
@@ -221,5 +222,96 @@ class ShipmentService:
 
         return updated_shipment
 
+    def process_webhook_event(
+            self,
+            event: CourierWebhookEvent
+        ) -> ShipmentResponse | None:
+
+        # 1. Prevent duplicate event processing
+        if event.event_id in self.processed_webhook_events:
+            raise ValueError("Webhook event has already been processed.")
+
+        # 2. Find shipment using tracking number
+        shipment = self.track_shipment(event.tracking_number)
+
+        if shipment is None:
+            raise LookupError("Shipment not found for this tracking number.")
+
+        # 3. Validate the event timestamp
+        if (
+            event.event_timestamp.tzinfo is None
+            or event.event_timestamp.utcoffset() is None
+        ):
+            raise ValueError(
+                "Event timestamp must include timezone information."
+            )
+
+        # 4. Validate status transition
+        is_delivery_confirmation = (
+            shipment.status == ShipmentStatus.OUT_FOR_DELIVERY
+            and event.status == ShipmentStatus.DELIVERED
+        )
+
+        if not is_delivery_confirmation:
+
+            allowed_statuses = self.allowed_transitions[shipment.status]
+
+            if event.status not in allowed_statuses:
+                raise ValueError(
+                    f"Invalid webhook status transition: "
+                    f"{shipment.status.value} -> {event.status.value}"
+                )
+
+        # 5. Prepare tracking history
+        history_entry = TrackingHistoryEntry(
+            status=event.status,
+            description=event.description,
+            timestamp=event.event_timestamp
+        )
+
+        update_data = {
+            "status": event.status,
+            "tracking_history": [
+                *shipment.tracking_history,
+                history_entry
+            ],
+            "updated_at": event.event_timestamp
+        }
+
+        # 6. Handle successful delivery confirmation
+        if is_delivery_confirmation:
+
+            if not event.recipient_name:
+                raise ValueError(
+                    "Recipient name is required for delivery confirmation."
+                )
+
+            delivery_attempt = DeliveryAttempt(
+                attempt_number=len(shipment.delivery_attempts) + 1,
+                attempted_at=event.event_timestamp,
+                successful=True,
+                recipient_name=event.recipient_name,
+                notes=event.description
+            )
+
+            update_data.update({
+                "delivery_attempts": [
+                    *shipment.delivery_attempts,
+                    delivery_attempt
+                ],
+                "delivered_at": event.event_timestamp
+            })
+
+        # 7. Create updated shipment
+        updated_shipment = shipment.model_copy(
+            update=update_data
+        )
+
+        self.shipments[shipment.shipment_id] = updated_shipment
+
+        # 8. Mark event as processed only after successful update
+        self.processed_webhook_events.add(event.event_id)
+
+        return updated_shipment
 
 shipment_service = ShipmentService()
