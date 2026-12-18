@@ -1,0 +1,25 @@
+
+from fastapi import FastAPI
+from unified_order_tracking_api.api.routes.health import router as health_router
+
+app = FastAPI(
+    title="Unified Order Tracking API",
+    description="An API for managing orders and tracking shipments across multiple courier services.",
+    version="1.0.0"
+)
+
+
+@app.get("/")
+async def root():
+    return {
+        "message": "Welcome to Unified Order Tracking API",
+        "version": "1.0.0",
+        "documentation": "/docs"
+    }
+
+
+app.include_router(
+    health_router,
+    prefix="/api/v1",
+    tags=["Health"]
+)
