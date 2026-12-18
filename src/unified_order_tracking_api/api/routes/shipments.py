@@ -1,9 +1,9 @@
-
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
 
 from unified_order_tracking_api.schemas.shipments import (
+    DeliveryAttemptCreate,
     ShipmentCreate,
     ShipmentResponse,
     ShipmentStatusUpdate,
@@ -96,6 +96,37 @@ async def update_shipment_status(
         shipment = shipment_service.update_shipment_status(
             shipment_id,
             status_data
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error)
+        )
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Shipment not found"
+        )
+
+    return shipment
+
+
+@router.post(
+    "/shipments/{shipment_id}/delivery-attempts",
+    response_model=ShipmentResponse,
+    status_code=status.HTTP_200_OK
+)
+async def record_delivery_attempt(
+    shipment_id: UUID,
+    attempt_data: DeliveryAttemptCreate
+) -> ShipmentResponse:
+
+    try:
+        shipment = shipment_service.record_delivery_attempt(
+            shipment_id,
+            attempt_data
         )
 
     except ValueError as error:
