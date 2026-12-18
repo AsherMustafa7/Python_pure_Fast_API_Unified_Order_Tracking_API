@@ -1,6 +1,9 @@
 
 from fastapi import FastAPI
 from unified_order_tracking_api.api.routes.health import router as health_router
+from unified_order_tracking_api.api.routes.orders import router as orders_router
+
+
 
 app = FastAPI(
     title="Unified Order Tracking API",
@@ -22,4 +25,10 @@ app.include_router(
     health_router,
     prefix="/api/v1",
     tags=["Health"]
+)
+
+app.include_router(
+    orders_router,
+    prefix="/api/v1",
+    tags=["Orders"]
 )
