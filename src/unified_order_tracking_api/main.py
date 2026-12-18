@@ -2,7 +2,8 @@
 from fastapi import FastAPI
 from unified_order_tracking_api.api.routes.health import router as health_router
 from unified_order_tracking_api.api.routes.orders import router as orders_router
-
+# feature 3 import
+from unified_order_tracking_api.api.routes import shipments
 
 
 app = FastAPI(
@@ -32,3 +33,5 @@ app.include_router(
     prefix="/api/v1",
     tags=["Orders"]
 )
+
+app.include_router(shipments.router, prefix="/api/v1", tags=["Shipments"])
