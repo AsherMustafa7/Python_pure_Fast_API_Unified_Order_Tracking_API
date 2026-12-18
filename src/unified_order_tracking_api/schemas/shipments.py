@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from enum import Enum
 from uuid import UUID
@@ -25,6 +24,20 @@ class ShipmentStatusUpdate(BaseModel):
     status: ShipmentStatus
 
 
+class DeliveryAttemptCreate(BaseModel):
+    successful: bool
+    recipient_name: str | None = Field(default=None, min_length=2, max_length=100)
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class DeliveryAttempt(BaseModel):
+    attempt_number: int
+    attempted_at: datetime
+    successful: bool
+    recipient_name: str | None = None
+    notes: str | None = None
+
+
 class TrackingHistoryEntry(BaseModel):
     status: ShipmentStatus
     description: str
@@ -41,5 +54,7 @@ class ShipmentResponse(BaseModel):
     destination: str
     status: ShipmentStatus
     tracking_history: list[TrackingHistoryEntry]
+    delivery_attempts: list[DeliveryAttempt]
+    delivered_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
