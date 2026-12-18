@@ -1,11 +1,10 @@
-from fastapi import APIRouter, HTTPException, status
 
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from unified_order_tracking_api.core.dependencies import get_shipment_service
 from unified_order_tracking_api.schemas.shipments import ShipmentResponse
 from unified_order_tracking_api.schemas.webhooks import CourierWebhookEvent
-
-from unified_order_tracking_api.services.shipment_service import (
-    shipment_service,
-)
+from unified_order_tracking_api.services.shipment_service import ShipmentService
 
 
 router = APIRouter()
@@ -17,11 +16,12 @@ router = APIRouter()
     status_code=status.HTTP_200_OK
 )
 async def receive_courier_webhook(
-    event: CourierWebhookEvent
+    event: CourierWebhookEvent,
+    service: ShipmentService = Depends(get_shipment_service)
 ) -> ShipmentResponse:
 
     try:
-        shipment = shipment_service.process_webhook_event(event)
+        shipment = service.process_webhook_event(event)
 
     except LookupError as error:
         raise HTTPException(
