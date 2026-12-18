@@ -1,16 +1,16 @@
+
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from unified_order_tracking_api.core.dependencies import get_shipment_service
+from unified_order_tracking_api.services.shipment_service import ShipmentService
 
 from unified_order_tracking_api.schemas.shipments import (
     DeliveryAttemptCreate,
     ShipmentCreate,
     ShipmentResponse,
     ShipmentStatusUpdate,
-)
-
-from unified_order_tracking_api.services.shipment_service import (
-    shipment_service,
 )
 
 
@@ -23,11 +23,12 @@ router = APIRouter()
     status_code=status.HTTP_201_CREATED
 )
 async def create_shipment(
-    shipment_data: ShipmentCreate
+    shipment_data: ShipmentCreate,
+    service: ShipmentService = Depends(get_shipment_service)
 ) -> ShipmentResponse:
 
     try:
-        return shipment_service.create_shipment(shipment_data)
+        return service.create_shipment(shipment_data)
 
     except ValueError as error:
         raise HTTPException(
@@ -40,9 +41,11 @@ async def create_shipment(
     "/shipments",
     response_model=list[ShipmentResponse]
 )
-async def get_all_shipments() -> list[ShipmentResponse]:
+async def get_all_shipments(
+    service: ShipmentService = Depends(get_shipment_service)
+) -> list[ShipmentResponse]:
 
-    return shipment_service.get_all_shipments()
+    return service.get_all_shipments()
 
 
 @router.get(
@@ -50,10 +53,11 @@ async def get_all_shipments() -> list[ShipmentResponse]:
     response_model=ShipmentResponse
 )
 async def track_shipment(
-    tracking_number: str
+    tracking_number: str,
+    service: ShipmentService = Depends(get_shipment_service)
 ) -> ShipmentResponse:
 
-    shipment = shipment_service.track_shipment(tracking_number)
+    shipment = service.track_shipment(tracking_number)
 
     if shipment is None:
         raise HTTPException(
@@ -69,10 +73,11 @@ async def track_shipment(
     response_model=ShipmentResponse
 )
 async def get_shipment(
-    shipment_id: UUID
+    shipment_id: UUID,
+    service: ShipmentService = Depends(get_shipment_service)
 ) -> ShipmentResponse:
 
-    shipment = shipment_service.get_shipment(shipment_id)
+    shipment = service.get_shipment(shipment_id)
 
     if shipment is None:
         raise HTTPException(
@@ -89,11 +94,12 @@ async def get_shipment(
 )
 async def update_shipment_status(
     shipment_id: UUID,
-    status_data: ShipmentStatusUpdate
+    status_data: ShipmentStatusUpdate,
+    service: ShipmentService = Depends(get_shipment_service)
 ) -> ShipmentResponse:
 
     try:
-        shipment = shipment_service.update_shipment_status(
+        shipment = service.update_shipment_status(
             shipment_id,
             status_data
         )
@@ -120,11 +126,12 @@ async def update_shipment_status(
 )
 async def record_delivery_attempt(
     shipment_id: UUID,
-    attempt_data: DeliveryAttemptCreate
+    attempt_data: DeliveryAttemptCreate,
+    service: ShipmentService = Depends(get_shipment_service)
 ) -> ShipmentResponse:
 
     try:
-        shipment = shipment_service.record_delivery_attempt(
+        shipment = service.record_delivery_attempt(
             shipment_id,
             attempt_data
         )
