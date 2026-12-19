@@ -1,13 +1,13 @@
 
-from fastapi import Header, HTTPException, status
+import httpx
+from fastapi import Header, HTTPException, Request, status
 
 from unified_order_tracking_api.core.config import settings
-
+from unified_order_tracking_api.integrations.courier_client import CourierClient
 from unified_order_tracking_api.services.order_service import (
     OrderService,
     order_service,
 )
-
 from unified_order_tracking_api.services.shipment_service import (
     ShipmentService,
     shipment_service,
@@ -20,6 +20,14 @@ def get_order_service() -> OrderService:
 
 def get_shipment_service() -> ShipmentService:
     return shipment_service
+
+
+def get_http_client(request: Request) -> httpx.AsyncClient:
+    return request.app.state.http_client
+
+
+def get_courier_client(request: Request) -> CourierClient:
+    return request.app.state.courier_client
 
 
 def verify_api_key(

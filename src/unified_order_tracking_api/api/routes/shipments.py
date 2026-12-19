@@ -4,15 +4,13 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from unified_order_tracking_api.core.dependencies import get_shipment_service
-from unified_order_tracking_api.services.shipment_service import ShipmentService
-
 from unified_order_tracking_api.schemas.shipments import (
     DeliveryAttemptCreate,
     ShipmentCreate,
     ShipmentResponse,
     ShipmentStatusUpdate,
 )
-
+from unified_order_tracking_api.services.shipment_service import ShipmentService
 
 router = APIRouter()
 

@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
 
     API_KEYS: str
-    COURIER_TIMEOUT_SECONDS: float = 10.0
+    COURIER_TIMEOUT_SECONDS: float = 2.0
     WEBHOOK_SECRET: str
 
     model_config = SettingsConfigDict(

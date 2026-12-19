@@ -1,3 +1,4 @@
+
 [project]
 name = "unified-order-tracking-api"
 version = "0.1.0"
@@ -26,3 +27,6 @@ build-backend = "uv_build"
 dev = [
     "ruff>=0.17.8",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"src/unified_order_tracking_api/api/routes/*.py" = ["B008"]

@@ -4,7 +4,6 @@ from uuid import uuid4
 
 from fastapi import Request
 
-
 logger = logging.getLogger("unified_order_tracking_api")
 
 
