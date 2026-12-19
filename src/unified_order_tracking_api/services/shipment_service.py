@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from unified_order_tracking_api.schemas.shipments import (
@@ -10,9 +10,9 @@ from unified_order_tracking_api.schemas.shipments import (
     ShipmentStatusUpdate,
     TrackingHistoryEntry,
 )
-
-from unified_order_tracking_api.services.order_service import order_service
 from unified_order_tracking_api.schemas.webhooks import CourierWebhookEvent
+from unified_order_tracking_api.services.order_service import order_service
+
 
 class ShipmentService:
 
@@ -55,7 +55,7 @@ class ShipmentService:
         shipment_id = uuid4()
         tracking_number = f"TRK-{uuid4().hex[:12].upper()}"
 
-        current_time = datetime.now(timezone.utc)
+        current_time = datetime.now(UTC)
 
         initial_history = TrackingHistoryEntry(
             status=ShipmentStatus.CREATED,
@@ -124,7 +124,7 @@ class ShipmentService:
                 f"{shipment.status.value} -> {status_data.status.value}"
             )
 
-        current_time = datetime.now(timezone.utc)
+        current_time = datetime.now(UTC)
 
         history_entry = TrackingHistoryEntry(
             status=status_data.status,
@@ -174,7 +174,7 @@ class ShipmentService:
                 "Recipient name is required for successful delivery."
             )
 
-        current_time = datetime.now(timezone.utc)
+        current_time = datetime.now(UTC)
 
         attempt = DeliveryAttempt(
             attempt_number=len(shipment.delivery_attempts) + 1,
@@ -313,5 +313,20 @@ class ShipmentService:
         self.processed_webhook_events.add(event.event_id)
 
         return updated_shipment
+    
+    
+
+def get_shipment_by_order_id(
+        self,
+        order_id: UUID
+    ) -> ShipmentResponse | None:
+
+        for shipment in self.shipments.values():
+
+            if shipment.order_id == order_id:
+                return shipment
+
+        return None
+
 
 shipment_service = ShipmentService()

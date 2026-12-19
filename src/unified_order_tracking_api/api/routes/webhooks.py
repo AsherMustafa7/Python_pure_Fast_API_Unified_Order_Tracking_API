@@ -6,7 +6,6 @@ from unified_order_tracking_api.schemas.shipments import ShipmentResponse
 from unified_order_tracking_api.schemas.webhooks import CourierWebhookEvent
 from unified_order_tracking_api.services.shipment_service import ShipmentService
 
-
 router = APIRouter()
 
 

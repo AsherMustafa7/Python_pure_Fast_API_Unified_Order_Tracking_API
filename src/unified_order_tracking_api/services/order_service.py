@@ -1,5 +1,5 @@
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -42,7 +42,7 @@ class OrderService:
             items=items,
             total_amount=total_amount,
             status=OrderStatus.PENDING,
-            created_at=datetime.now(timezone.utc)
+            created_at=datetime.now(UTC)
         )
 
         self.orders[order_id] = order
